@@ -1,10 +1,10 @@
 import {
   selectSelectedLabel,
   selectAllTasks,
-} from "../../../src/features/crmSelectors";
+} from "../../features/crmSelectors";
 import { useAppSelector, useAppDispatch } from "../../app/hooks";
 import { setLabelFilter } from "../../features/crmSlice";
-import { FilterBarStyle, FilterButton } from "../FilterBar/FilterBar.styles";
+import { FilterBarStyle, FilterButton } from "./FilterBar.styles";
 
 function FilterBar() {
   const dispatch = useAppDispatch();

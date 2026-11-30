@@ -1,19 +1,46 @@
 import styled from "styled-components";
-
-export const TaskGrid = styled.div`
-  display: grid;
-  gap: 15px;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-`;
-
-export const TaskCard = styled.div<{ $inProgress: boolean }>`
-  background-color: #fff;
+import { TASK_STATUS_MAP, type TaskStatus } from '../../../constants/TaskStatuses';
+export const CardContainer = styled.div<{ $inProgress: boolean }>`
+display: flex;
+flex-direction: column;  
+background-color: #fff;
   padding: 20px;
   border-radius: 8px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   border-left: 5px solid
     ${({ $inProgress }) => ($inProgress ? "#3b82f6" : "#e2e8f0")};
 `;
+
+export const StatusSelect = styled.select<{ $status: TaskStatus }>`
+  padding: 6px 10px;
+   margin-bottom: 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+
+  /* Динамические цвета на основе переданного пропса $status */
+ background-color: ${({ $status }) => TASK_STATUS_MAP[$status].colors.bg};
+  border: 1px solid ${({ $status }) => TASK_STATUS_MAP[$status].colors.border};
+  color: ${({ $status }) => TASK_STATUS_MAP[$status].colors.text};
+
+  &:hover:not(:disabled) {
+    filter: brightness(0.96);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+  }
+
+  /* Автоматическая стилизация состояния загрузки (когда передан disabled={isUpdating}) */
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+`;
+
 
 export const TaskTitle = styled.h3`
   margin: 0 0 10px 0;
@@ -49,6 +76,7 @@ export const TaskTag = styled.span`
 
 export const TaskFooter = styled.div`
   display: flex;
+  margin-top: auto;
   justify-content: space-between;
   align-items: center;
   font-size: 13px;
@@ -64,11 +92,4 @@ export const TaskAssignee = styled.span`
 
 export const TaskPoints = styled.span`
   color: #94a3b8;
-`;
-
-export const EmptyState = styled.div`
-  text-align: center;
-  color: #64748b;
-  margin-top: 40px;
-  font-size: 18px;
 `;

@@ -1,10 +1,10 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useAppDispatch, useAppSelector } from "../../app/hooks";
-import { addTask } from "../../features/crmSlice";
+import { useAppSelector } from "../../app/hooks";
 import { selectAllUsers } from "../../features/crmSelectors";
 import type { Task } from "../../types/crm.types";
+import { useAddTaskMutation } from "../../services/crmApi";
 import { nanoid } from "@reduxjs/toolkit";
 import {
   ErrorText,
@@ -31,7 +31,6 @@ const taskSchema = z.object({
 type TaskFormValues = z.infer<typeof taskSchema>;
 
 export const TaskForm = () => {
-  const dispatch = useAppDispatch();
   const users = useAppSelector(selectAllUsers);
 
   const {
@@ -47,8 +46,9 @@ export const TaskForm = () => {
       label: "frontend",
     },
   });
-
-  const onSubmit = (data: TaskFormValues) => {
+  const [addTask, { isLoading }] = useAddTaskMutation();
+  
+  const onSubmit = async (data: TaskFormValues) => {
     const newTask: Task = {
       id: nanoid(),
       title: data.title,
@@ -59,10 +59,13 @@ export const TaskForm = () => {
       labels: [data.label.toLowerCase().trim()],
       createdAt: new Date().toISOString().split("T")[0],
     };
-
-    dispatch(addTask(newTask));
-
-    reset();
+    try {
+      await addTask(newTask).unwrap(); // отправляем запрос на сервер и ждем подтверждения, метод .unwrap() позволяет отловить ошибку через try/catch, если сервер упадет
+      reset(); // если задача сохранилась- очищаем форму
+    } catch (error) {
+      console.error("Не удалось сохранить задачу:", error);
+      alert("Ошибка при создании задачи. Проверьте, запущен ли сервер.");
+    }
   };
 
   return (
@@ -105,7 +108,9 @@ export const TaskForm = () => {
         {errors.label && <ErrorText>{errors.label.message}</ErrorText>}
       </InputWrapper>
 
-      <SubmitButton type="submit">+ Добавить задачу</SubmitButton>
+      <SubmitButton type="submit" disabled={isLoading}>
+        + Добавить задачу
+      </SubmitButton>
     </TaskFormContainer>
   );
 };
