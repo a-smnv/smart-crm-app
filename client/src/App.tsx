@@ -1,12 +1,12 @@
 import { useEffect } from "react";
-import { useAppDispatch } from "../src/app/hooks";
+import { useAppDispatch } from "./app/hooks";
 import { setApiUsers, setApiTasks } from "./features/crmSlice";
 import { useGetTasksQuery, useGetUsersQuery } from "./services/crmApi";
 import { TaskForm } from "./components/TaskForm/TaskForm";
 import AnalyticsDashboard from "./components/AnalyticsDashboard/AnalyticsDashboard";
 import { Page, Title } from "./App.styles";
 import FilterBar from "./components/FilterBar/FilterBar";
-import TaskList from "./components/TaskList/TaskList";
+import TaskList from "./components/TaskList/TaskList/TaskList";
 
 function App() {
   const dispatch = useAppDispatch();

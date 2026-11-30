@@ -1,10 +1,8 @@
-// 1. Ограничиваем список возможных ролей сотрудников
+import type { TaskStatus } from '../constants/TaskStatuses'
 export type UserRole = 'developer' | 'pm' | 'qa' | 'designer';
 
-// 2. Ограничиваем статусы присутствия сотрудника на работе
 export type UserStatus = 'active' | 'vacation' | 'fired'
 
-// 3. Описываем, как выглядит объект ОДНОГО сотрудника
 export interface User{
     id:number;
     name:string;
@@ -12,11 +10,8 @@ export interface User{
     department:string;
     status:UserStatus;
 }
+export type { TaskStatus };
 
-// 4. Ограничиваем возможные статусы для задач в канбан-доске
-export type TaskStatus = 'todo' | 'in_progress'| 'review' | 'done'
-
-// 5. Описываем, как выглядит объект ОДНОЙ задачи
 export interface Task {
   id: string;  
   title:string;            // ID задачи (сделаем строковым, так как часто используются UUID)  title: string;           
@@ -27,6 +22,13 @@ export interface Task {
   status: TaskStatus;      // Статус задачи
   labels: string[];        // Массив текстовых тегов, например ['frontend', 'bug']
   createdAt: string;       // Дата создания в виде строки
+}
+
+export interface DenormalizedTask extends Task{
+  assignedName?:string;
+}
+export interface TaskCardProps{
+  task:DenormalizedTask
 }
 
 export interface ServerTodo {
