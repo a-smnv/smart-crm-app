@@ -1,6 +1,6 @@
 import { CardContainer, StatusSelect, TaskAssignee, TaskCreatedDate, TaskDescription, TaskFooter, TaskPoints, TaskTag, TaskTags, TaskTitle } from "./TaskCard.styles";
 import { formatTaskDate } from "../../../utils/formatDate";
-import { TaskCardProps } from "../../../types/crm.types";
+import type{ TaskCardProps } from "../../../types/crm.types";
 import {useUpdateTaskStatusMutation}from '../../../services/crmApi';
 import { TASK_STATUSES, type TaskStatus } from '../../../constants/TaskStatuses';
 
