@@ -1,10 +1,27 @@
 services:
+  # База данных PostgreSQL
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  #  Бэкенд на Express
   server:
     build: ./server
     ports:
       - "5001:5001"
+    env_file:
+      - .env
     restart: unless-stopped
+    depends_on:
+      - db
 
+  #  Фронтенд на Nginx
   client:
     build: ./client
     ports:
@@ -12,3 +29,7 @@ services:
     restart: unless-stopped
     depends_on:
       - server
+
+# Объявляем постоянный том для хранения данных PostgreSQL
+volumes:
+  pgdata:

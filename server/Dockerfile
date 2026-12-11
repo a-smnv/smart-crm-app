@@ -11,6 +11,9 @@ RUN npm install
 # Копируем остальной исходный код сервера
 COPY . .
 
+#Генерация типов Prisma перед запуском
+RUN DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" npx prisma generate
+
 # Открываем порт 5001
 EXPOSE 5001
 

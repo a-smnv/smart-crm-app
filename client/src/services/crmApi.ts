@@ -4,8 +4,9 @@ import type { User, Task, TaskStatus } from "../types/crm.types";
 export const crmApi = createApi({
   reducerPath: "crmApi", // Уникальное имя этого сервиса в сторе
   // Настраиваем базовый URL. Все запросы будут автоматически начинаться с этого адреса
-  baseQuery: fetchBaseQuery({ baseUrl: "http://localhost:5001/api/" }),
-  tagTypes: ["Tasks", "Users"],
+baseQuery: fetchBaseQuery({
+  baseUrl: import.meta.env.VITE_API_URL || 'http://localhost:5001/api',
+}),  tagTypes: ["Tasks", "Users"],
   // Описываем эндпоинты
   endpoints: (builder) => ({
     // Запрос на получение списка пользователей

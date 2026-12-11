@@ -1,8 +1,12 @@
 import express, { type Request, type Response} from 'express';
 import cors from 'cors';
+import { PrismaClient } from '@prisma/client';
+import 'dotenv/config';
 
 const app = express()
-const PORT =5001;
+const prisma = new PrismaClient();
+
+const PORT =process.env.PORT || 5001;
 
 //Middlewares
 app.use(cors({
@@ -11,45 +15,65 @@ app.use(cors({
 }));
 app.use(express.json()) //для парсинга JSON
 
-const users = [
-  { id: 1, name: 'Иван Иванов', role: 'developer', department: 'IT', status: 'active' },
-  { id: 2, name: 'Анна Сидорова', role: 'pm', department: 'Management', status: 'active' },
-  { id: 3, name: 'Петр Петров', role: 'developer', department: 'IT', status: 'vacation' },
-  { id: 4, name: 'Елена Кузнецова', role: 'qa', department: 'QA', status: 'active' },
-];
-
-let tasks = [
-  { id: '101', title: 'Настроить Express сервер', description: 'Сделать REST API для CRM', assignedTo: 1, points: 5, status: 'in_progress', labels: ['backend', 'high-priority'], createdAt: '2026-11-25' },
-  { id: '102', title: 'Упаковать проект в Docker', description: 'Написать Dockerfile и docker-compose', assignedTo: 3, points: 8, status: 'todo', labels: ['devops'], createdAt: '2026-11-25' },
-];
-
-app.get('/api/users',(req:Request, res:Response)=>{
-    res.json(users);
+// 1. Получить всех пользователей
+app.get('/api/users', async (req, res) => {
+  const users = await prisma.user.findMany();
+  res.json(users);
 });
 
-app.get('/api/tasks',(req:Request, res:Response)=>{
-res.json(tasks);
-})
-//принимает новую задачу с фронта и сохраняет ее
-app.post('/api/tasks',(req:Request, res:Response)=>{
-const newTask = req.body;
-tasks.push(newTask);
-res.status(201).json(newTask);// 201 успешно создано
-})
+// 2. Получить все задачи (сортируем от новых к старым)
+app.get('/api/tasks', async (req, res) => {
+  const tasks = await prisma.task.findMany({
+    orderBy: { createdAt: 'desc' },
+  });
+  res.json(tasks);
+});
 
-// для обновления статуса задачи
-app.patch('/api/tasks/:id',(req: Request, res:Response)=>{
-    const taskId= req.params.id;
-    const taskStatus= req.body.status;
-    const targetTask = tasks.find(task=>task.id === taskId)
-  if(!targetTask) {
-    return res.status(404).json({message:'Task not found'});
+// 3. Создать новую задачу
+app.post('/api/tasks', async (req, res) => {
+  try {
+    const { title, description, assignedTo, points, status, labels } = req.body;
+    const newTask = await prisma.task.create({
+      data: {
+        title,
+        description,
+        assignedTo: assignedTo ?? null,
+        points: Number(points) || 1,
+        status: status || 'todo',
+        labels: labels || [],
+      },
+    });
+    res.status(201).json(newTask);
+  } catch (error) {
+    res.status(400).json({ message: 'Ошибка при создании задачи', error });
   }
-   targetTask.status=taskStatus 
-   return res.json(targetTask)
-})
-
-app.listen(PORT, ()=>{
-    console.log(`Server is running on http://localhost:${PORT}`)
 });
 
+// 4. Обновить статус (или другие поля) задачи
+app.patch('/api/tasks/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const updatedTask = await prisma.task.update({
+      where: { id },
+      data: req.body,
+    });
+    res.json(updatedTask);
+  } catch (error) {
+    res.status(404).json({ message: 'Задача не найдена', error });
+  }
+});
+
+// 5. Удалить задачу
+app.delete('/api/tasks/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    await prisma.task.delete({ where: { id } });
+    res.status(204).send();
+  } catch (error) {
+    res.status(404).json({ message: 'Задача не найдена', error });
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});
